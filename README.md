@@ -143,12 +143,23 @@ ledger.verify_invariants().unwrap();
 Uncertainty, epochs, and partitions:
 
 ```rust
+use escrow_budget::Ledger;
+
+let mut ledger = Ledger::new(5_000, "root");
+ledger.register_agent("worker").unwrap();
+let r = ledger
+    .reserve("root", "worker", 2_000, "job", 0, "fx:transcribe", "k1")
+    .unwrap();
+ledger.dispatch(r).unwrap();
+
 // Worker silent after dispatch -> quarantine (do not refund, do not retry).
 ledger.quarantine(r).unwrap();
 // Coordinator fences the generation.
 let report = ledger.advance_epoch();
+let _ = report.new_epoch;
 // Worker finally reports -> settles from quarantine, capped at max.
 ledger.late_complete(r, 1_640).unwrap();
+ledger.verify_invariants().unwrap();
 ```
 
 Full runnable versions: [`examples/delegation.rs`](examples/delegation.rs),
