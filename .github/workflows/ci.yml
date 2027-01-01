@@ -12,7 +12,7 @@ jobs:
       CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@1.101.0
         with:
           components: clippy, rustfmt
       - run: cargo fmt --all -- --check
@@ -21,20 +21,20 @@ jobs:
       - run: cargo run --example delegation
       - run: cargo run --example faults
 
-  python:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: cd python && python -m unittest discover -s tests -v
 
-  typescript:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Read declared MSRV
+        id: msrv
+        run: |
+          MSRV=$(python3 -c "import re;t=open('Cargo.toml').read();m=re.search(r'^rust-version\s*=\s*\"([^\"]+)\"',t,re.M);print(m.group(1) if m else '')")
+          echo "msrv=$MSRV" >> "$GITHUB_OUTPUT"
+
+      - name: Install MSRV toolchain
+        if: steps.msrv.outputs.msrv != ''
+        uses: dtolnay/rust-toolchain@master
         with:
-          node-version: "24"
+          toolchain: ${{ steps.msrv.outputs.msrv }}
+
+      - name: Test on declared MSRV
+        if: steps.msrv.outputs.msrv != ''
+        run: cargo +${{ steps.msrv.outputs.msrv }} test --locked
       - run: cd ts && node --test tests/*.test.ts

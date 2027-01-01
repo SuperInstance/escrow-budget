@@ -1,16 +1,17 @@
 [package]
 name = "escrow-budget"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.70"
-license = "MIT"
 description = "Fault-tolerant budget conservation for distributed multi-agent delegation: exclusive quantized escrow credits, pre-dispatch reservation, quarantine of uncertain effects, and six machine-checked invariants."
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/SuperInstance/escrow-budget"
 homepage = "https://github.com/SuperInstance/escrow-budget"
+documentation = "https://docs.rs/escrow-budget"
 readme = "README.md"
 keywords = ["multi-agent", "escrow", "budget", "delegation", "fault-tolerance"]
-exclude = ["python/**/__pycache__/**"]
 categories = ["algorithms", "concurrency"]
+exclude = ["python/**/__pycache__/**", "target"]
 
 [dependencies]
 
